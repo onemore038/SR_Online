@@ -1,0 +1,280 @@
+import type { Character } from "@/lib/types";
+
+// docs/game-rules.md 7章 準拠。
+// 未確認シチズン5体（クレア・ベンジャミン・デーヴィッド・ブルース・デボラ）はMVPでは対象外（CLAUDE.md参照）。
+// アガサ・アンジェラ・キャロルはHPが二次情報から確認できなかったため、
+// 他シチズンの分布（8〜13）を踏まえた暫定値10を仮置きしている。公式ルールブックで要確定。
+
+export const CHARACTERS: Character[] = [
+  // ---- 基本セット: シチズン ----
+  {
+    id: "alice",
+    name: "アリス",
+    faction: "CITIZEN",
+    hp: 8,
+    abilityName: "うさぎさんヒール",
+    abilityText: "自分の手番開始時に使用可（ゲーム中1回）。ダメージを全回復する。",
+    winConditionText: "ゲーム終了時、あなたが脱落していない。",
+    expansion: false,
+  },
+  {
+    id: "bylon",
+    name: "バイロン",
+    faction: "CITIZEN",
+    hp: 10,
+    abilityName: null,
+    abilityText: "ガトリング装備時、全員に通常ダメージを与える／全員から装備カード1枚ずつ奪う、のいずれかを選べる。",
+    winConditionText: "装備カードを5枚獲得する。",
+    expansion: false,
+  },
+  {
+    id: "craig",
+    name: "クレイグ",
+    faction: "CITIZEN",
+    hp: 11,
+    abilityName: "死の饗宴",
+    abilityText: "攻撃を行った後、自分に2ダメージ与えれば同じ相手にもう一度攻撃できる（同一手番で連続使用不可）。",
+    winConditionText: "2人以上のキャラクターが脱落している状態で、自分の攻撃により誰かを脱落させる。",
+    expansion: false,
+  },
+  {
+    id: "daniel",
+    name: "ダニエル",
+    faction: "CITIZEN",
+    hp: 13,
+    abilityName: "絶叫",
+    abilityText: "正体を公開したときに発動する。",
+    winConditionText: "脱落者の中に「ダニエル」または「キャロル」が含まれている。",
+    expansion: false,
+  },
+
+  // ---- 基本セット: レイダー ----
+  {
+    id: "emi",
+    name: "映魅（エミ）",
+    faction: "RAIDER",
+    hp: 10,
+    abilityName: "テレポート",
+    abilityText: "移動先のエリアを自由に選べる。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: false,
+  },
+  {
+    id: "felix",
+    name: "フェリックス",
+    faction: "RAIDER",
+    hp: 12,
+    abilityName: "アストラル・メイス",
+    abilityText: "ダイスの出目分のダメージを与える攻撃手段を持つ。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: false,
+  },
+  {
+    id: "gordon",
+    name: "ゴードン",
+    faction: "RAIDER",
+    hp: 14,
+    abilityName: "絶対無敵バリア",
+    abilityText: "あらゆるダメージを無効化できる。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: false,
+  },
+
+  // ---- 基本セット: シャドウ ----
+  {
+    id: "ulrich",
+    name: "ウルリッヒ",
+    faction: "SHADOW",
+    hp: 11,
+    abilityName: null,
+    abilityText: "特殊能力を持たない代わりに、推理カードで正体を尋ねられた際に唯一嘘をつける。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: false,
+  },
+  {
+    id: "vampire",
+    name: "ヴァンパイア",
+    faction: "SHADOW",
+    hp: 13,
+    abilityName: "吸血",
+    abilityText: "攻撃でダメージを与えるたびに自分が2回復する。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: false,
+  },
+  {
+    id: "werewolf",
+    name: "ワーウルフ（狼男）",
+    faction: "SHADOW",
+    hp: 14,
+    abilityName: "反撃",
+    abilityText: "攻撃を受けた際、即座に相手へ反撃できる。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: false,
+  },
+
+  // ---- 拡張: レイダー ----
+  {
+    id: "emma",
+    name: "エマ",
+    faction: "RAIDER",
+    hp: 10,
+    abilityName: null,
+    abilityText: "同じエリアにいる他プレイヤー1人のダメージを、4面ダイスの出目分回復する。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+  {
+    id: "erika",
+    name: "エリカ",
+    faction: "RAIDER",
+    hp: 10,
+    abilityName: null,
+    abilityText: "選んだプレイヤーの特殊能力をゲーム終了時まで封印する（1回限り）。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+  {
+    id: "galahad",
+    name: "ガラハド",
+    faction: "RAIDER",
+    hp: 14,
+    abilityName: null,
+    abilityText: "「エクスカリバー」所持時、攻撃に失敗すると成功するまでダイスを振り直せる。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+  {
+    id: "godwin",
+    name: "ゴドウィン",
+    faction: "RAIDER",
+    hp: 14,
+    abilityName: null,
+    abilityText: "自分が脱落した際、既に脱落している他プレイヤー1人をダメージ7の状態で復活させる。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+  {
+    id: "felicia",
+    name: "フェリシア",
+    faction: "RAIDER",
+    hp: 12,
+    abilityName: null,
+    abilityText: "任意のプレイヤー1人のダメージを7にする（1回限り）。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+  {
+    id: "freddy",
+    name: "フレディ",
+    faction: "RAIDER",
+    hp: 12,
+    abilityName: null,
+    abilityText: "正体を公開済みの相手への攻撃が成功した場合、ダメージを+2する。",
+    winConditionText: "シャドウ陣営が全員脱落する。",
+    expansion: true,
+  },
+
+  // ---- 拡張: シャドウ ----
+  {
+    id: "alister",
+    name: "アルスター",
+    faction: "SHADOW",
+    hp: 11,
+    abilityName: null,
+    abilityText: "1手番に攻撃を2回行える。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+  {
+    id: "uranus",
+    name: "ウラヌス",
+    faction: "SHADOW",
+    hp: 11,
+    abilityName: null,
+    abilityText: "特定エリア（ブラックミスト地区／女王陛下の飛行船）にいる任意のプレイヤー1人に3ダメージを与える。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+  {
+    id: "vendetta",
+    name: "復讐の女神（ヴェンデッタ）",
+    faction: "SHADOW",
+    hp: 13,
+    abilityName: null,
+    abilityText: "攻撃時は4面ダイスのみを使用し、出目がそのままダメージになる。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+  {
+    id: "kodoku",
+    name: "蠱毒使い",
+    faction: "SHADOW",
+    hp: 13,
+    abilityName: null,
+    abilityText: "自分を攻撃してきた相手は、1ダメージを受けるか装備カード1枚を渡すかを選ばされる。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+  {
+    id: "wight",
+    name: "ワイト",
+    faction: "SHADOW",
+    hp: 14,
+    abilityName: null,
+    abilityText: "その時点での脱落者数と同じ回数、追加の手番を得る（1回限り）。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+  {
+    id: "walpurgis",
+    name: "ワルプルギス",
+    faction: "SHADOW",
+    hp: 14,
+    abilityName: null,
+    abilityText: "攻撃を行う前に、任意のプレイヤーとエリア上の位置を交換できる。",
+    winConditionText: "レイダー陣営が全員脱落する、またはシチズンが3人脱落する。",
+    expansion: true,
+  },
+
+  // ---- 拡張: シチズン（HPは暫定値。docs/game-rules.md参照） ----
+  {
+    id: "agatha",
+    name: "アガサ",
+    faction: "CITIZEN",
+    hp: 10,
+    abilityName: null,
+    abilityText: "ダイスを2個振り、対応するエリアにいる全プレイヤーに3ダメージを与える。",
+    winConditionText: "ゲームが自分の手番中に終了する。",
+    expansion: true,
+  },
+  {
+    id: "angela",
+    name: "アンジェラ",
+    faction: "CITIZEN",
+    hp: 10,
+    abilityName: null,
+    abilityText: "勝利条件を「左隣のプレイヤーが勝利する」に変更する。",
+    winConditionText: "右隣のプレイヤーが勝利する。",
+    expansion: true,
+  },
+  {
+    id: "carol",
+    name: "キャロル",
+    faction: "CITIZEN",
+    hp: 10,
+    abilityName: null,
+    abilityText: "",
+    winConditionText: "自分が最初に脱落する。またはシャドウ陣営が全滅し、自分が脱落していない。",
+    expansion: true,
+  },
+];
+
+export function getCharacter(id: string): Character {
+  const c = CHARACTERS.find((x) => x.id === id);
+  if (!c) throw new Error(`Unknown character id: ${id}`);
+  return c;
+}
+
+export function charactersByFaction(faction: Character["faction"]): Character[] {
+  return CHARACTERS.filter((c) => c.faction === faction);
+}
