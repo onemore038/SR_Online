@@ -53,6 +53,49 @@ npm run dev
 
 ブラウザの開発者ツール（コンソール）を開いておくと、エラーが出ていないか確認しやすい。
 
+## 友人と対戦する（ネットワーク公開）
+
+同じPC上の複数タブだけでなく、実際に別の人・別の端末から接続してもらう場合の手順。
+
+### 同じWi-Fi/LAN内の相手と遊ぶ
+
+1. `npm run dev`（または後述の本番ビルド）でサーバーを起動する。
+2. サーバーを動かしているPCのLAN IPアドレスを確認する（Windowsなら `ipconfig`、macOS/Linuxなら `ifconfig`/`ip a`。Wi-FiアダプタのIPv4アドレス、例: `192.168.1.9`）。
+3. サーバーはデフォルトで全ネットワークインターフェースで待ち受けるので、同じWi-Fi/LAN内の他の端末から `http://<そのIPアドレス>:3000` を開けばアクセスできる。
+4. 繋がらない場合は、ホストPCのファイアウォールでNode.jsの受信接続（ポート3000）が許可されているか確認する（Windowsの場合「Windows セキュリティ→ファイアウォールとネットワーク保護→アプリにファイアウォール経由の通信を許可する」）。
+
+### 別ネットワークの相手と遊ぶ（インターネット経由）
+
+自宅のPCなど、外部から直接アクセスできない環境から友人とオンライン対戦するには、一時的なトンネルサービスを使うのが最も手軽（アカウント登録不要）。ここでは [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) の例を示す。
+
+**重要:** 開発モード（`npm run dev`）はホットリロード用のWebSocket（`/_next/webpack-hmr`）を使っており、トンネル経由だとこれが不安定になって接続が確立できないことがある（Next.jsのdevサーバー特有の制約で、アプリ本体の不具合ではない）。**トンネル越しに公開するときは必ず本番ビルドで起動する**こと。
+
+```bash
+# 1. 本番ビルドを作成して起動（開発モードではなくこちらを使う）
+npm run build
+npm run start
+
+# 2. 別ターミナルで cloudflared をインストール（Windowsの例。winget/brew等でも可）
+winget install --id Cloudflare.cloudflared -e
+
+# 3. ローカルの3000番ポートを一時公開する
+cloudflared tunnel --url http://localhost:3000
+```
+
+3のコマンドを実行すると、以下のように `https://<ランダムな文字列>.trycloudflare.com` という一時URLが発行される。これを友人に共有すれば、別ネットワークからでもそのままアクセスして対戦できる。
+
+```
+Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):
+https://xxxxx-xxxxx-xxxxx-xxxxx.trycloudflare.com
+```
+
+**この方法の制約：**
+
+- URLは一時的。`cloudflared` やホストPCを再起動するとURLが変わる（アカウント登録なしの無料トンネルのため）。
+- 部屋の状態は `REDIS_URL` を設定しない限りサーバープロセスのメモリ上のみに保持される。サーバーを止めると進行中の部屋は消える。
+- 稼働の保証はない無料サービスなので、まれに繋がりにくくなることがある。
+- 恒久的に公開したい場合は、CLAUDE.mdに記載の本番デプロイ構成（Vercel + Redis + 常駐ホスティング）への移行を検討する。
+
 ## 環境変数
 
 `.env.example` を参照。
@@ -92,4 +135,6 @@ SR_Online/
 
 - `socket.io-client` による4人分のダミークライアントでの自動対戦シミュレーション（複数回）
 - Playwrightによるヘッドレスブラウザ4セッション同時操作での実プレイ確認（部屋作成〜全エリア効果〜攻撃〜脱落〜勝利判定〜終了画面まで、ブラウザコンソールエラー0件）
+- LAN内の別IPアドレス経由でのアクセス確認
+- Cloudflare Tunnel経由（本番ビルド）での、独立した2ブラウザセッション間の部屋作成〜参加〜リアルタイム反映の確認
 - `npx tsc --noEmit` による型チェック
